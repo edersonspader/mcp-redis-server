@@ -1,67 +1,64 @@
 # MCP Redis Server
 
-Servidor MCP (Model Context Protocol) para execução de comandos Redis.
+> 🇧🇷 [Leia em Português](README.pt-BR.md)
 
-O Model Context Protocol (MCP) permite que aplicações de IA se conectem a servidores externos para acessar ferramentas e recursos. Este servidor expõe uma ferramenta para executar comandos Redis de forma segura, com validações para prevenir operações perigosas.
+An MCP (Model Context Protocol) server for executing Redis commands.
 
-## Funcionalidades
+The Model Context Protocol allows AI applications to connect to external servers to access tools and resources. This server exposes a tool to safely execute Redis commands, with validations to prevent dangerous operations.
 
-- Execução de qualquer comando Redis (GET, SET, HGETALL, LPUSH, etc.).
-- Validação automática para bloquear comandos perigosos (ex: FLUSHALL, FLUSHDB, CONFIG).
-- Suporte a argumentos com espaços via aspas simples ou duplas.
-- Configuração via variáveis de ambiente.
-- Logging de todas as operações em `var/logs/mcp.log`.
+## Features
 
-## Instalação
+- Execute any Redis command (GET, SET, HGETALL, LPUSH, etc.).
+- Automatic validation to block dangerous commands (e.g. FLUSHALL, FLUSHDB, CONFIG).
+- Support for arguments with spaces via single or double quotes.
+- Configuration via environment variables.
+- All operations are logged to `var/logs/mcp.log`.
+
+## Installation
 
 ```bash
 composer install
 ```
 
-## Configuração
+## Configuration
 
-Copie o arquivo `.env.example` para `.env` e ajuste as variáveis conforme necessário:
+Environment variables (set directly or via your MCP client's `env` block):
 
-```bash
-cp .env.example .env
-```
+| Variable | Default | Description |
+|---|---|---|
+| `REDIS_HOST` | `127.0.0.1` | Redis server host |
+| `REDIS_PORT` | `6379` | Redis server port |
+| `REDIS_PASS` | _(empty)_ | Redis password (leave blank if none) |
+| `REDIS_DB` | `0` | Redis database index |
+| `REDIS_BLOCKED_COMMANDS` | `flushall,flushdb,config,debug,`<br>`shutdown,slaveof,replicaof,`<br>`bgrewriteaof,bgsave,save` | Comma-separated list of blocked commands |
 
-Variáveis de ambiente:
-- `REDIS_HOST` (padrão: 127.0.0.1) - Host do servidor Redis
-- `REDIS_PORT` (padrão: 6379) - Porta do servidor Redis
-- `REDIS_PASS` (padrão: vazio) - Senha do Redis (deixe em branco se não houver)
-- `REDIS_DB` (padrão: 0) - Índice do banco de dados Redis
-- `REDIS_BLOCKED_COMMANDS` (padrão: flushall,flushdb,config,debug,shutdown,slaveof,replicaof,bgrewriteaof,bgsave,save) - Comandos bloqueados, separados por vírgula
-
-## Execução
+## Running
 
 ```bash
-composer serve
-# ou
 php server.php
 ```
 
-O servidor é executado via STDIO, aguardando conexões MCP.
+The server runs over STDIO, waiting for MCP connections.
 
-## Ferramenta disponível
+## Available Tool
 
 ### `exec`
 
-Executa um comando Redis no servidor configurado.
+Executes a Redis command on the configured server.
 
-**Parâmetros:**
-- `command` (string, obrigatório) — O comando Redis a executar (ex: `"SET mykey myvalue"`, `"GET mykey"`, `"HGETALL myhash"`).
+**Parameters:**
+- `command` (string, required) — The Redis command to execute (e.g. `"SET mykey myvalue"`, `"GET mykey"`, `"HGETALL myhash"`).
 
-**Retorno:**
-- Para comandos que retornam um valor simples: `{ "result": "valor" }`.
-- Para comandos que retornam listas ou hashes: array com os valores.
+**Returns:**
+- For commands returning a scalar value: `{ "result": "value" }`.
+- For commands returning lists or hashes: an array of values.
 
-**Exemplos:**
+**Examples:**
 ```
 SET counter 42
 GET counter
 INCR counter
-HSET user:1 name "João" age 30
+HSET user:1 name "John" age 30
 HGETALL user:1
 LPUSH mylist a b c
 LRANGE mylist 0 -1
@@ -69,9 +66,9 @@ KEYS *
 TTL mykey
 ```
 
-## Integração com VS Code
+## VS Code Integration
 
-Para usar este servidor MCP no VS Code com o GitHub Copilot, edite o `settings.json` e adicione:
+To use this MCP server in VS Code with GitHub Copilot, add the following to your `settings.json`:
 
 ```json
 {
@@ -79,7 +76,7 @@ Para usar este servidor MCP no VS Code com o GitHub Copilot, edite o `settings.j
     "redis": {
       "command": "php",
       "args": ["server.php"],
-      "cwd": "/caminho/absoluto/para/o/projeto",
+      "cwd": "/absolute/path/to/project",
       "env": {
         "REDIS_HOST": "127.0.0.1",
         "REDIS_PORT": "6379",
@@ -92,12 +89,12 @@ Para usar este servidor MCP no VS Code com o GitHub Copilot, edite o `settings.j
 }
 ```
 
-Substitua `/caminho/absoluto/para/o/projeto` pelo caminho real do diretório do projeto e ajuste as variáveis de ambiente conforme necessário.
+Replace `/absolute/path/to/project` with the actual path to the project directory and adjust the environment variables as needed.
 
-## Segurança
+## Security
 
-- Comandos perigosos são bloqueados antes da execução.
-- O arquivo `.env` nunca deve ser commitado no repositório.
+- Dangerous commands are blocked before execution.
+- The `.env` file should never be committed to the repository.
 
 ## Logs
 
